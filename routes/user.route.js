@@ -12,6 +12,7 @@ const { createUser } = require("../interactors/user-interactor");
 router.post("/register", async (req, res) => {
   try {
     const { name, password, email } = req.body;
+    if(!name || !email || !password) return res.status(400).json({ message: "Please fill all the fields" });
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = await createUser(email , hashedPassword ,name );
@@ -33,6 +34,7 @@ router.post("/register", async (req, res) => {
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
+    if(!email || !password) return res.status(400).json({ message: "Please fill all the fields" });
     const user = await UserModel.findOne({ email });
 
     if (!user)
@@ -115,6 +117,7 @@ router.post("/token", async (req, res) => {
 router.post("/send-otp", async (req, res) => {
   try {
     const { email } = req.body;
+    if(!email) return res.status(400).json({ message: "Please fill all the fields" });
     const user = await UserModel.findOne({ email });
     if (!user) return res.status(404).json({ message: "User not found" });
 
@@ -156,6 +159,7 @@ router.post("/send-otp", async (req, res) => {
 router.post("/verify-otp", async (req, res) => {
   try {
     const { email, otp } = req.body;
+    if(!email || !otp) return res.status(400).json({ message: "Please fill all the fields" });
     const user = await UserModel.findOne({ email });
     if (!user) return res.status(404).json({ message: "User not found" });
     if (user.otp !== otp)
@@ -176,6 +180,7 @@ router.post("/verify-otp", async (req, res) => {
 router.post("/reset-password", async (req, res) => {
   try {
     const { email, password } = req.body;
+    if(!email || !password) return res.status(400).json({ message: "Please fill all the fields" });
     const user = await UserModel.findOne({ email });
     if (!user) return res.status(404).json({ message: "User not found" });
     const hashedPassword = await bcrypt.hash(password, 10);
